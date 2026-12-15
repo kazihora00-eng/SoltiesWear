@@ -1,0 +1,193 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Solties Wear - premium unisex fashion in Nepal.">
+
+  <title>{% block title %}Solties Wear | Wear Your Style{% endblock %}</title>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  <!-- Font Awesome Social Media Icons -->
+  <link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    .account-nav{display:flex;align-items:center;gap:12px}
+    .account-link{font:inherit;color:inherit;text-decoration:none;background:transparent;border:1px solid #d9d5cc;border-radius:30px;padding:9px 14px;cursor:pointer}
+    .account-signup{background:#171714;color:#fff;border-color:#171714}
+    .account-greeting{font-size:13px;color:#777}
+    .logout-form{margin:0}
+    @media(max-width:760px){.account-nav{gap:6px;flex-wrap:wrap}.account-greeting{display:none}}
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+
+  <a class="brand" href="{% url 'home' %}">
+    SOLTIES<span>WEAR.</span>
+  </a>
+
+  <nav>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'shop' %}">Shop All</a>
+    <a href="{% url 'home' %}#categories">Categories</a>
+    <a href="{% url 'home' %}#new">New Arrivals</a>
+    <a href="#contact">Contact</a>
+     <a href="{% url 'my_orders' %}">MY ORDERS</a>
+  </nav>
+
+  <div class="account-nav">
+    {% if user.is_authenticated %}
+      <span class="account-greeting">Hi, {{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
+        <button type="submit" class="account-link">Log out</button>
+      </form>
+    {% else %}
+      <a class="account-link" href="{% url 'login' %}">Log in</a>
+      <a class="account-link account-signup" href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+    <a class="bag-link" href="{% url 'cart' %}">Cart / Bag ↗</a>
+  </div>
+
+</header>
+
+<!-- MAIN CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer id="contact">
+
+  <div class="footer-brand">SOLTIES WEAR.</div>
+
+  <p>Wear your style. Fashion without limits.</p>
+
+  <h4 class="social-title">FOLLOW US</h4>
+
+  <div class="social-links">
+
+    <a href="https://www.facebook.com/share/19hvKfEgoa/"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Facebook">
+      <i class="fa-brands fa-facebook-f"></i>
+      <span>Facebook</span>
+    </a>
+
+    <a href="https://www.instagram.com/solties.wear?hvrq=MTg2a3hxZXY1dGdwcw=="
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Instagram">
+      <i class="fa-brands fa-instagram"></i>
+      <span>Instagram</span>
+    </a>
+
+    <a href="https://www.tiktok.com/@solties.wear?_r=1&_t=ZS-9CFOElWo9en"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="TikTok">
+      <i class="fa-brands fa-tiktok"></i>
+      <span>TikTok</span>
+    </a>
+
+  </div>
+
+  <small>© 2026 Solties Wear · Nepal · Prices in NPR</small>
+
+</footer>
+
+<!-- AI BUTTON -->
+<button class="ai-fab" id="aiFab" aria-label="Open Solties AI">
+  ✦ <span>Ask Solties AI</span>
+</button>
+
+<!-- AI CHAT PANEL -->
+<section class="ai-panel" id="aiPanel"
+         aria-label="Solties AI assistant" hidden>
+
+  <div class="ai-head">
+    <div>
+      <strong>✦ Solties AI</strong>
+      <small>Your ChatGPT-style AI assistant</small>
+    </div>
+    <button id="aiClose" aria-label="Close">×</button>
+  </div>
+
+  <div class="ai-tools">
+
+    <label>
+      Language
+      <select id="aiLanguage">
+        <option value="both">नेपाली + English</option>
+        <option value="nepali">नेपाली</option>
+        <option value="english">English</option>
+      </select>
+    </label>
+
+    <label>
+      Budget NPR
+      <input id="aiBudget" type="number"
+             min="0" placeholder="e.g. 2000">
+    </label>
+
+  </div>
+
+  <div class="ai-messages" id="aiMessages">
+
+    <div class="ai-bubble bot">
+      नमस्कार! 👋 म Solties AI हुँ।
+      तपाईंलाई कस्तो कपडा चाहिएको छ?
+
+      <br><br>
+
+      Hi! Tell me your style, color, or budget
+      and I’ll help you shop.
+    </div>
+
+  </div>
+
+  <form id="aiForm" class="ai-form">
+
+    <input id="aiInput"
+           maxlength="1200"
+           placeholder="Ask me anything in Nepali or English..."
+           autocomplete="off"
+           required>
+
+    <button type="submit">Send ↗</button>
+
+  </form>
+
+  <div class="ai-image-search">
+
+    <label for="aiPhoto">✧ Search by clothing photo</label>
+
+    <input id="aiPhoto"
+           type="file"
+           accept="image/png,image/jpeg,image/webp">
+
+    <button id="aiPhotoButton" type="button">
+      Find similar
+    </button>
+
+  </div>
+
+  <p class="ai-disclaimer">
+    AI answers may not always be exact.
+    Product availability and price are confirmed by the store.
+  </p>
+
+</section>
+
+<!-- AI JAVASCRIPT -->
+<script src="{% static 'js/ai.js' %}"></script>
+
+</body>
+</html>

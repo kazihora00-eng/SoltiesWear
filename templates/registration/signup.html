@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Create Account | Solties Wear{% endblock %}
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <p class="eyebrow">JOIN SOLTIES WEAR</p>
+    <h1>Create <em>Account.</em></h1>
+    <p>नयाँ Account बनाएर Shopping सुरु गर्नुहोस्।</p>
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <label>{{ field.label }}
+          {{ field }}
+          {% if field.help_text %}<small class="field-help">{{ field.help_text|safe }}</small>{% endif %}
+          {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </label>
+      {% endfor %}
+      {% for error in form.non_field_errors %}<p class="notice error">{{ error }}</p>{% endfor %}
+      <button class="button button-dark" type="submit">CREATE ACCOUNT</button>
+    </form>
+    <p class="auth-switch">पहिले नै Account छ? <a href="{% url 'login' %}">Log in गर्नुहोस्</a></p>
+  </div>
+</section>
+<style>
+.auth-page{min-height:58vh;display:grid;place-items:center;padding:50px 18px;background:#f4f1ea}
+.auth-card{width:min(100%,480px);box-sizing:border-box;background:#fff;padding:34px;border-radius:14px}
+.auth-card h1{font-size:42px;margin:8px 0}.auth-card h1 em{font-family:Georgia,serif}
+.auth-card>p{color:#777}.auth-form{display:grid;gap:15px;margin-top:25px}
+.auth-form label{display:grid;gap:7px;font-size:14px}
+.auth-form input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d9d5cc;border-radius:7px;font:inherit}
+.auth-form button{width:100%;margin-top:8px}
+.auth-switch{margin-top:22px!important;font-size:14px}.auth-switch a{color:#171714;font-weight:700}
+.field-help{font-size:12px;color:#777}.field-error{font-size:12px;color:#a22}
+</style>
+{% endblock %}

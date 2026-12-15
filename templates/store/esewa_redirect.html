@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Redirecting to eSewa | Solties Wear{% endblock %}
+{% block content %}
+<section class="shop-heading">
+  <p class="eyebrow">SOLTIES WEAR</p>
+  <h1>Redirecting to <em>eSewa.</em></h1>
+  <p>कृपया payment प्रक्रिया पूरा नभएसम्म यो पेज बन्द नगर्नुहोस्।</p>
+</section>
+<form id="esewa-form" method="post" action="{{ payment.action }}" style="max-width:520px;margin:2rem auto;padding:1.5rem">
+  {% for key,value in payment.items %}
+    {% if key != "action" %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+  {% endfor %}
+  <button class="button button-dark" type="submit">Continue to eSewa</button>
+</form>
+<script>document.getElementById("esewa-form").submit();</script>
+{% endblock %}
