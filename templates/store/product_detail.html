@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | Solties Wear{% endblock %}
+
+{% block content %}
+
+<section class="detail-wrap">
+
+    <div class="detail-image">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="placeholder-art">
+                <span>SW.</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+
+        <p class="eyebrow">
+            {{ product.get_category_display }} · UNISEX
+        </p>
+
+        <h1>{{ product.name }}</h1>
+
+        <p class="detail-price">
+            रु. {{ product.price }}
+        </p>
+
+        {% if product.description %}
+            <p class="detail-description">
+                {{ product.description|linebreaksbr }}
+            </p>
+        {% endif %}
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="notice {{ message.tags }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        {% if variants %}
+
+            <form method="post"
+                  action="{% url 'add_to_cart' product.slug %}"
+                  class="variant-form">
+
+                {% csrf_token %}
+
+                <label for="size">Select Size</label>
+
+                <select name="size" id="size" required>
+                    <option value="">Choose Size</option>
+
+                    {% for size in sizes %}
+                        <option value="{{ size }}">
+                            {{ size }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="color">Select Color</label>
+
+                <select name="color" id="color" required>
+                    <option value="">Choose Color</option>
+
+                    {% for color in colors %}
+                        <option value="{{ color }}">
+                            {{ color }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="quantity">Quantity</label>
+
+                <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    min="1"
+                    value="1"
+                    required
+                >
+
+                <div class="purchase-buttons">
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="add_to_cart"
+                        class="button button-dark">
+                        ADD TO CART 🛒
+                    </button>
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="buy_now"
+                        class="button button-buy">
+                        BUY NOW ↗
+                    </button>
+
+                </div>
+
+            </form>
+
+            <p class="stock-note">
+                Size, Color र Stock Admin बाट नियन्त्रण हुन्छ।
+            </p>
+
+        {% else %}
+
+            <div class="empty-state">
+                यो सामानको Size / Color र Stock अझै Admin बाट थपिएको छैन।
+            </div>
+
+        {% endif %}
+
+        <a class="text-link" href="{% url 'shop' %}">
+            ← BACK TO SHOP
+        </a>
+
+    </div>
+
+</section>
+
+<style>
+.variant-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.variant-form label {
+    font-weight: 600;
+}
+
+.variant-form select,
+.variant-form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d9d5cc;
+    background: #fff;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+.purchase-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.purchase-buttons button {
+    width: 100%;
+    min-height: 48px;
+    cursor: pointer;
+    border: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.button-buy {
+    background: #b7a88b;
+    color: #171714;
+    padding: 14px 20px;
+    border-radius: 4px;
+}
+
+.button-buy:hover {
+    background: #a39375;
+}
+
+.stock-note {
+    font-size: 13px;
+    color: #77766f;
+    margin-top: 12px;
+}
+</style>
+
+{% endblock %}

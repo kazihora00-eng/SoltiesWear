@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">THE EVERYDAY PREMIUM COLLECTION</p>
+    <h1>STYLE THAT<br><em>FEELS LIKE YOU.</em></h1>
+    <p class="hero-text">Everyday essentials. Elevated fits. Made to be worn your way.</p>
+    <a class="button button-light" href="{% url 'shop' %}">SHOP THE COLLECTION <span>↗</span></a>
+    <div class="hero-note">UNISEX · EVERYDAY · TIMELESS</div>
+  </div>
+  <div class="hero-art">
+    <div class="art-circle"></div>
+    <div class="art-label">SOLTIES<br>STUDIO / 001</div>
+    <div class="art-product">FORM<br>FOLLOWS<br>FEELING.</div>
+  </div>
+</section>
+
+<section class="intro" id="new">
+  <p class="eyebrow">CURATED FOR EVERYONE</p>
+  <h2>Less noise. <em>More style.</em></h2>
+  <p>Discover versatile unisex pieces designed for comfort, confidence and everyday expression.</p>
+</section>
+
+<section class="category-section" id="categories">
+  <div class="section-heading">
+    <div><p class="eyebrow">FIND YOUR FIT</p><h2>Shop by category</h2></div>
+    <a href="{% url 'shop' %}" class="text-link">ALL PRODUCTS ↗</a>
+  </div>
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-card" href="{% url 'shop_category' category.slug %}">
+        <span>{{ category.name }}</span><b>↗</b>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="products-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">THE EDIT</p><h2>Featured pieces</h2></div>
+    <a href="{% url 'shop' %}" class="text-link">VIEW ALL ↗</a>
+  </div>
+  <div class="product-grid">
+    {% for product in products %}
+      <article class="product-card">
+        <a href="{% url 'product_detail' product.slug %}" class="product-image">
+          {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<div class="placeholder-art"><span>SW.</span></div>{% endif %}
+        </a>
+        <div class="product-meta"><h3><a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a></h3><span>रु. {{ product.price }}</span></div>
+        <p class="product-sub">{{ product.get_category_display }} · {{ product.sizes }}</p>
+      </article>
+    {% empty %}
+      <div class="empty-state">Your first collection starts here.<br><small>Add featured products from the Django Admin.</small></div>
+    {% endfor %}
+  </div>
+</section>
+<section class="closing-banner"><p>YOUR STYLE. YOUR RULES.</p><a href="{% url 'shop' %}">DISCOVER SOLTIES ↗</a></section>
+{% endblock %}

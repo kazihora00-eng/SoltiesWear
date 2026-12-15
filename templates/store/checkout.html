@@ -1,0 +1,248 @@
+
+{% extends "base.html" %}
+{% block title %}Checkout | Solties Wear{% endblock %}
+{% block content %}
+
+<section class="shop-heading">
+  <p class="eyebrow">SOLTIES WEAR</p>
+  <h1>Secure <em>Checkout.</em></h1>
+  <p>Delivery details and payment method</p>
+</section>
+
+<section class="sw-checkout">
+
+  <form method="post" class="sw-checkout-form">
+    {% csrf_token %}
+
+    {% if messages %}
+      {% for message in messages %}
+        <p class="notice {{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+
+    <h2>Delivery Information</h2>
+
+    <label>
+      Full Name *
+      <input
+        type="text"
+        name="customer_name"
+        placeholder="Enter your full name"
+        maxlength="160"
+        autocomplete="name"
+        required
+      >
+    </label>
+
+    <label>
+      Phone Number *
+      <input
+        type="tel"
+        name="phone"
+        placeholder="98XXXXXXXX"
+        maxlength="10"
+        minlength="10"
+        pattern="(?:98|97)\d{8}"
+        inputmode="numeric"
+        autocomplete="tel"
+        title="Please enter a valid 10-digit Nepal mobile number starting with 98 or 97."
+        required
+      >
+      <small>नेपालको 10 अंकको मोबाइल नम्बर लेख्नुहोस्।</small>
+    </label>
+
+    <label>
+      Email Address (Optional)
+      <input
+        type="email"
+        name="email"
+        placeholder="example@email.com"
+        autocomplete="email"
+      >
+    </label>
+
+    <label>
+      City / District *
+      <input
+        type="text"
+        name="city"
+        placeholder="Enter your city or district"
+        maxlength="100"
+        required
+      >
+    </label>
+
+    <label>
+      Full Delivery Address *
+      <textarea
+        name="address"
+        rows="3"
+        placeholder="House number, street, area and nearby landmark"
+        required
+      ></textarea>
+    </label>
+
+    <h2>Payment Method</h2>
+
+    <label class="sw-payment-option">
+      <input type="radio" name="payment_method" value="cod" checked>
+      <span>
+        <strong>Cash on Delivery</strong>
+        <small>सामान प्राप्त गर्दा भुक्तानी गर्नुहोस्।</small>
+      </span>
+    </label>
+
+    {% if esewa_enabled %}
+    <label class="sw-payment-option">
+      <input type="radio" name="payment_method" value="esewa">
+      <span>
+        <strong>eSewa</strong>
+        <small>eSewa सुरक्षित Payment Gateway</small>
+      </span>
+    </label>
+    {% else %}
+    <label class="sw-payment-option sw-disabled">
+      <input type="radio" disabled>
+      <span>
+        <strong>eSewa</strong>
+        <small>Merchant credentials सेट भएपछि सक्रिय हुनेछ।</small>
+      </span>
+    </label>
+    {% endif %}
+
+    {% if khalti_enabled %}
+    <label class="sw-payment-option">
+      <input type="radio" name="payment_method" value="khalti">
+      <span>
+        <strong>Khalti</strong>
+        <small>Khalti Payment Gateway</small>
+      </span>
+    </label>
+    {% else %}
+    <label class="sw-payment-option sw-disabled">
+      <input type="radio" disabled>
+      <span>
+        <strong>Khalti</strong>
+        <small>Merchant credentials सेट भएपछि सक्रिय हुनेछ।</small>
+      </span>
+    </label>
+    {% endif %}
+
+    <label class="sw-payment-option sw-disabled">
+      <input type="radio" disabled>
+      <span>
+        <strong>Fonepay</strong>
+        <small>Bank/Fonepay Checkout API credentials प्राप्त भएपछि सक्रिय हुनेछ।</small>
+      </span>
+    </label>
+
+    <p class="stock-note">
+      Online payment गर्दा रकम Gateway बाट पुष्टि भएपछि मात्र Order Confirm हुन्छ।
+      Fonepay को integration विवरण Merchant/Bank बाट प्राप्त गर्नुपर्छ।
+    </p>
+
+    <button class="button button-dark" type="submit">
+      CONTINUE TO PAYMENT
+    </button>
+
+  </form>
+
+  <aside class="sw-order-summary">
+    <h2>Order Summary</h2>
+
+    {% for row in rows %}
+      <p>
+        <strong>{{ row.variant.product.name }}</strong><br>
+        {{ row.variant.size }} / {{ row.variant.color }} × {{ row.quantity }}<br>
+        रु. {{ row.subtotal }}
+      </p>
+    {% endfor %}
+
+    <hr>
+    <h3>Total: रु. {{ total }}</h3>
+  </aside>
+
+</section>
+
+<style>
+.sw-checkout{
+  max-width:1050px;
+  margin:2rem auto;
+  padding:1rem;
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:2rem;
+}
+
+.sw-checkout-form{
+  display:grid;
+  gap:1rem;
+}
+
+.sw-checkout-form label{
+  display:grid;
+  gap:.35rem;
+}
+
+.sw-checkout-form input:not([type=radio]),
+.sw-checkout-form textarea{
+  padding:.8rem;
+  border:1px solid #d9d5cc;
+  border-radius:6px;
+  width:100%;
+  box-sizing:border-box;
+}
+
+.sw-checkout-form input:focus,
+.sw-checkout-form textarea:focus{
+  outline:2px solid #b7a88b;
+  border-color:#b7a88b;
+}
+
+.sw-checkout-form small{
+  color:#77766f;
+}
+
+.sw-payment-option{
+  display:flex!important;
+  gap:.7rem!important;
+  align-items:center;
+  border:1px solid #d9d5cc;
+  border-radius:8px;
+  padding:.85rem;
+  cursor:pointer;
+}
+
+.sw-payment-option input{
+  width:auto!important;
+}
+
+.sw-payment-option span{
+  display:grid;
+  gap:.2rem;
+}
+
+.sw-payment-option small{
+  color:#77766f;
+}
+
+.sw-disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.sw-order-summary{
+  padding:1.5rem;
+  background:#f4f1ea;
+  height:max-content;
+  border-radius:10px;
+}
+
+@media(max-width:700px){
+  .sw-checkout{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+{% endblock %}

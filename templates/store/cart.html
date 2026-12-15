@@ -1,0 +1,102 @@
+
+{% extends "base.html" %}
+{% block title %}Your Cart | Solties Wear{% endblock %}
+
+{% block content %}
+<section class="shop-heading">
+  <p class="eyebrow">SOLTIES WEAR</p>
+  <h1>Your <em>Cart.</em></h1>
+  <p>किन्न चाहनुभएको सामान छान्नुहोस्।</p>
+</section>
+
+<section class="cart-wrap">
+
+  {% if messages %}
+    {% for message in messages %}
+      <p class="notice {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  {% if rows %}
+  <form method="post" action="{% url 'checkout' %}">
+    {% csrf_token %}
+
+    {% for row in rows %}
+    <article class="cart-row">
+
+      <input
+        type="checkbox"
+        name="selected_items"
+        value="{{ row.variant.id }}"
+        checked
+        aria-label="Select {{ row.variant.product.name }}"
+      >
+
+      <div class="cart-thumb">
+        {% if row.variant.product.image %}
+          <img
+            src="{{ row.variant.product.image.url }}"
+            alt="{{ row.variant.product.name }}"
+          >
+        {% else %}
+          <span>SW.</span>
+        {% endif %}
+      </div>
+
+      <div class="cart-product">
+        <h3>{{ row.variant.product.name }}</h3>
+        <p>Size: {{ row.variant.size }}</p>
+        <p>Color: {{ row.variant.color }}</p>
+        <p>रु. {{ row.variant.product.price }} each</p>
+      </div>
+
+      <div class="cart-quantity">
+        <label>Quantity</label>
+        <input
+          type="number"
+          name="quantity_{{ row.variant.id }}"
+          value="{{ row.quantity }}"
+          min="1"
+          max="{{ row.variant.stock }}"
+        >
+      </div>
+
+      <strong>रु. {{ row.subtotal }}</strong>
+
+      <button
+        type="submit"
+        formaction="{% url 'remove_from_cart' row.variant.id %}"
+        formmethod="post"
+        formnovalidate
+        class="remove-link"
+      >
+        Remove
+      </button>
+
+    </article>
+    {% endfor %}
+
+    <div class="cart-total">
+      <span>सबै सामानको जम्मा</span>
+      <strong>रु. {{ total }}</strong>
+    </div>
+
+    <button class="button button-dark" type="submit">
+      SELECTED ITEMS CHECKOUT
+    </button>
+
+  </form>
+
+  <a class="button button-dark" href="{% url 'shop' %}">
+    CONTINUE SHOPPING
+  </a>
+
+  {% else %}
+    <div class="empty-state">
+      Your cart is empty.
+      <a href="{% url 'shop' %}">Start shopping</a>
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}
