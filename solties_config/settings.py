@@ -24,16 +24,11 @@ SECRET_KEY = os.getenv(
 
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() == "true"
 
-ALLOWED_HOSTS = (
-    ["localhost", "127.0.0.1"]
-    if DEBUG
-    else [
-        host.strip()
-        for host in os.getenv("ALLOWED_HOSTS", "").split(",")
-        if host.strip()
-    ]
-)
-
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "soltieswear.onrender.com",
+]
 
 # ==========================================
 # APPLICATIONS
