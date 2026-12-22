@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.conf import settings
 
@@ -23,9 +22,7 @@ class Product(models.Model):
     ]
 
     name = models.CharField(max_length=160)
-
     slug = models.SlugField(unique=True)
-
     description = models.TextField(blank=True)
 
     price = models.DecimalField(
@@ -57,9 +54,7 @@ class Product(models.Model):
     )
 
     is_featured = models.BooleanField(default=False)
-
     is_available = models.BooleanField(default=True)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -129,7 +124,6 @@ class ProductVariant(models.Model):
 
     class Meta:
         ordering = ["size", "color"]
-
         constraints = [
             models.UniqueConstraint(
                 fields=["product", "size", "color"],
@@ -146,13 +140,36 @@ class ProductVariant(models.Model):
 
 
 # ==========================================
+# CUSTOMER PROFILE MODEL
+# ==========================================
+
+class CustomerProfile(models.Model):
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="customer_profile"
+    )
+
+    phone = models.CharField(
+        max_length=30,
+        blank=True
+    )
+
+    address = models.TextField(blank=True)
+    city = models.CharField(max_length=100, blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Customer Profile - {self.user}"
+
+
+# ==========================================
 # ORDER MODEL
 # ==========================================
 
 class Order(models.Model):
-
-    # Account भएको ग्राहकको Order जोड्ने
-    # Guest checkout मा user खाली रहन सक्छ
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -186,23 +203,11 @@ class Order(models.Model):
         ("refunded", "Refunded"),
     ]
 
-    customer_name = models.CharField(
-        max_length=160
-    )
-
-    phone = models.CharField(
-        max_length=30
-    )
-
-    email = models.EmailField(
-        blank=True
-    )
-
+    customer_name = models.CharField(max_length=160)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField(blank=True)
     address = models.TextField()
-
-    city = models.CharField(
-        max_length=100
-    )
+    city = models.CharField(max_length=100)
 
     payment_method = models.CharField(
         max_length=20,
@@ -221,19 +226,9 @@ class Order(models.Model):
         decimal_places=2
     )
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    payment_reference = models.CharField(
-        max_length=120,
-        blank=True
-    )
-
-    gateway_transaction_id = models.CharField(
-        max_length=120,
-        blank=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    payment_reference = models.CharField(max_length=120, blank=True)
+    gateway_transaction_id = models.CharField(max_length=120, blank=True)
 
     payment_status = models.CharField(
         max_length=20,
@@ -241,18 +236,13 @@ class Order(models.Model):
         default="unpaid"
     )
 
-    stock_deducted = models.BooleanField(
-        default=False
-    )
+    stock_deducted = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
-        return (
-            f"Order #{self.pk} - "
-            f"{self.customer_name}"
-        )
+        return f"Order #{self.pk} - {self.customer_name}"
 
 
 # ==========================================
@@ -275,27 +265,15 @@ class OrderItem(models.Model):
         on_delete=models.SET_NULL
     )
 
-    # Order भएको बेलाको Product फोटो सुरक्षित राख्ने
-
     product_image = models.ImageField(
         upload_to="orders/products/",
         blank=True,
         null=True
     )
 
-    # Product को नामको Snapshot
-
-    product_name = models.CharField(
-        max_length=160
-    )
-
-    size = models.CharField(
-        max_length=20
-    )
-
-    color = models.CharField(
-        max_length=30
-    )
+    product_name = models.CharField(max_length=160)
+    size = models.CharField(max_length=20)
+    color = models.CharField(max_length=30)
 
     unit_price = models.DecimalField(
         max_digits=10,

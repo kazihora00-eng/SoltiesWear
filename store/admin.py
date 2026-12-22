@@ -1,13 +1,23 @@
-
 from django.contrib import admin
-from django.utils.html import format_html
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin
+from django.utils.html import format_html, format_html_join
 from django.urls import reverse
-from django.utils.http import urlencode
 
-from .models import Product, ProductVariant, Order, OrderItem
+from .models import (
+    Product,
+    ProductVariant,
+    CustomerProfile,
+    Order,
+    OrderItem,
+)
+
+User = get_user_model()
 
 
-# ---------------- PHOTO HELPER ----------------
+# ==========================================
+# PHOTO HELPER
+# ==========================================
 
 def get_item_photo(item, width=65, height=65):
     if item.product_image:
@@ -26,7 +36,9 @@ def get_item_photo(item, width=65, height=65):
     )
 
 
-# ---------------- PRODUCT VARIANTS ----------------
+# ==========================================
+# PRODUCT VARIANT INLINE
+# ==========================================
 
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
@@ -35,7 +47,9 @@ class ProductVariantInline(admin.TabularInline):
     show_change_link = True
 
 
-# ---------------- PRODUCT ADMIN ----------------
+# ==========================================
+# PRODUCT ADMIN
+# ==========================================
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -47,7 +61,6 @@ class ProductAdmin(admin.ModelAdmin):
         "is_available",
         "is_featured",
     )
-
     list_display_links = ("photo_preview", "name")
     list_filter = ("category", "is_available", "is_featured")
     search_fields = ("name", "description", "tags", "slug")
@@ -67,7 +80,9 @@ class ProductAdmin(admin.ModelAdmin):
         return "No Photo"
 
 
-# ---------------- VARIANT ADMIN ----------------
+# ==========================================
+# PRODUCT VARIANT ADMIN
+# ==========================================
 
 @admin.register(ProductVariant)
 class ProductVariantAdmin(admin.ModelAdmin):
@@ -78,7 +93,9 @@ class ProductVariantAdmin(admin.ModelAdmin):
     list_per_page = 30
 
 
-# ---------------- ORDER ITEM INLINE ----------------
+# ==========================================
+# ORDER ITEM INLINE
+# ==========================================
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
@@ -87,6 +104,7 @@ class OrderItemInline(admin.TabularInline):
 
     fields = (
         "product_photo",
+        "product_image",
         "product_name",
         "size",
         "color",
@@ -94,7 +112,6 @@ class OrderItemInline(admin.TabularInline):
         "quantity",
         "variant",
     )
-
     readonly_fields = ("product_photo",)
 
     @admin.display(description="Product Photo")
@@ -104,11 +121,12 @@ class OrderItemInline(admin.TabularInline):
         return "No Photo"
 
 
-# ---------------- ORDER ADMIN ----------------
+# ==========================================
+# ORDER ADMIN
+# ==========================================
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-
     list_display = (
         "order_photo",
         "id",
@@ -121,16 +139,8 @@ class OrderAdmin(admin.ModelAdmin):
         "status",
         "created_at",
     )
-
     list_display_links = ("id", "customer_name")
-
-    list_filter = (
-        "status",
-        "payment_method",
-        "payment_status",
-        "created_at",
-    )
-
+    list_filter = ("status", "payment_method", "payment_status", "created_at")
     search_fields = (
         "customer_name",
         "phone",
@@ -139,29 +149,22 @@ class OrderAdmin(admin.ModelAdmin):
         "address",
         "payment_reference",
         "gateway_transaction_id",
+        "user__username",
     )
-
     list_editable = ("status",)
     inlines = [OrderItemInline]
     list_per_page = 25
 
     fieldsets = (
+        ("Customer Account", {
+            "fields": ("user",)
+        }),
         ("Customer Information", {
-            "fields": (
-                "user",
-                "customer_name",
-                "phone",
-                "email",
-            )
+            "fields": ("customer_name", "phone", "email")
         }),
-
         ("Delivery Address", {
-            "fields": (
-                "city",
-                "address",
-            )
+            "fields": ("city", "address")
         }),
-
         ("Payment Information", {
             "fields": (
                 "payment_method",
@@ -171,23 +174,19 @@ class OrderAdmin(admin.ModelAdmin):
                 "total",
             )
         }),
-
         ("Order Status", {
-            "fields": (
-                "status",
-                "stock_deducted",
-            )
+            "fields": ("status", "stock_deducted")
         }),
-
         ("Order Date", {
             "fields": ("created_at",)
         }),
     )
-
     readonly_fields = ("created_at",)
 
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related(
+        return super().get_queryset(request).select_related(
+            "user"
+        ).prefetch_related(
             "items",
             "items__variant",
             "items__variant__product",
@@ -202,11 +201,12 @@ class OrderAdmin(admin.ModelAdmin):
         return "No Photo"
 
 
-# ---------------- ORDER ITEM ADMIN ----------------
+# ==========================================
+# ORDER ITEM ADMIN
+# ==========================================
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
-
     list_display = (
         "product_photo",
         "order",
@@ -215,18 +215,9 @@ class OrderItemAdmin(admin.ModelAdmin):
         "color",
         "unit_price",
         "quantity",
-        "edit_button",
     )
-
     list_display_links = ("product_name",)
-
-    list_editable = (
-        "size",
-        "color",
-        "unit_price",
-        "quantity",
-    )
-
+    list_editable = ("size", "color", "unit_price", "quantity")
     readonly_fields = ("product_photo",)
 
     fields = (
@@ -240,13 +231,11 @@ class OrderItemAdmin(admin.ModelAdmin):
         "quantity",
         "variant",
     )
-
     search_fields = (
         "product_name",
         "order__customer_name",
         "order__phone",
     )
-
     list_filter = ("size", "color")
     list_per_page = 25
 
@@ -256,16 +245,128 @@ class OrderItemAdmin(admin.ModelAdmin):
             return get_item_photo(obj, 75, 75)
         return "No Photo"
 
-    @admin.display(description="Edit")
-    def edit_button(self, obj):
-        url = reverse(
-            "admin:store_orderitem_change",
-            args=[obj.pk],
+
+# ==========================================
+# CUSTOMER PROFILE INLINE
+# ==========================================
+
+class CustomerProfileInline(admin.StackedInline):
+    model = CustomerProfile
+    extra = 1
+    max_num = 1
+    can_delete = False
+    fields = ("phone", "address", "city", "updated_at")
+    readonly_fields = ("updated_at",)
+
+
+# ==========================================
+# CUSTOMER ORDER HISTORY INLINE
+# ==========================================
+
+class CustomerOrderInline(admin.TabularInline):
+    model = Order
+    fk_name = "user"
+    extra = 0
+    show_change_link = True
+
+    fields = (
+        "order_link",
+        "customer_name",
+        "phone",
+        "city",
+        "address",
+        "total",
+        "payment_method",
+        "payment_status",
+        "status",
+        "items_summary",
+        "created_at",
+    )
+    readonly_fields = (
+        "order_link",
+        "items_summary",
+        "created_at",
+    )
+
+    @admin.display(description="Order")
+    def order_link(self, obj):
+        url = reverse("admin:store_order_change", args=[obj.pk])
+        return format_html('<a href="{}">Order #{}</a>', url, obj.pk)
+
+    @admin.display(description="Purchased Products")
+    def items_summary(self, obj):
+        rows = []
+
+        for item in obj.items.select_related(
+            "variant",
+            "variant__product",
+        ).all():
+            if item.product_image:
+                image_url = item.product_image.url
+            elif item.variant and item.variant.product.image:
+                image_url = item.variant.product.image.url
+            else:
+                image_url = ""
+
+            rows.append((
+                image_url,
+                item.product_name,
+                item.quantity,
+            ))
+
+        return format_html_join(
+            "",
+            '<div style="display:flex;align-items:center;gap:8px;'
+            'margin:4px 0;">'
+            '<img src="{}" width="40" height="40" '
+            'style="object-fit:cover;border-radius:5px;" />'
+            '<span>{} × {}</span></div>',
+            rows,
         )
 
-        return format_html(
-            '<a href="{}" style="background:#417690;'
-            'color:white;padding:6px 12px;border-radius:5px;'
-            'text-decoration:none;">Edit</a>',
-            url,
-        )
+
+# ==========================================
+# CUSTOMER USER ADMIN
+# ==========================================
+
+class CustomerUserAdmin(UserAdmin):
+    inlines = [
+        CustomerProfileInline,
+        CustomerOrderInline,
+    ]
+
+    list_display = (
+        "username",
+        "first_name",
+        "last_name",
+        "email",
+        "is_active",
+        "is_staff",
+    )
+    list_display_links = ("username",)
+    search_fields = (
+        "username",
+        "first_name",
+        "last_name",
+        "email",
+        "customer_profile__phone",
+    )
+    list_filter = (
+        "is_active",
+        "is_staff",
+        "is_superuser",
+        "date_joined",
+    )
+    ordering = ("-date_joined",)
+
+
+# ==========================================
+# REGISTER CUSTOMER ADMIN
+# ==========================================
+
+try:
+    admin.site.unregister(User)
+except admin.sites.NotRegistered:
+    pass
+
+admin.site.register(User, CustomerUserAdmin)

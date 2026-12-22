@@ -15,7 +15,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Product, ProductVariant, Order, OrderItem
+from .models import Product, ProductVariant, Order, OrderItem, CustomerProfile
 from .ai import ask_ai, describe_uploaded_image, find_products, product_payload
 
 
@@ -45,6 +45,7 @@ def signup(request):
 
         if form.is_valid():
             user = form.save()
+            CustomerProfile.objects.get_or_create(user=user)
             login(request, user)
 
             messages.success(
@@ -812,6 +813,17 @@ def checkout(request):
                         payment,
                         request.user if request.user.is_authenticated else None
                     )
+
+                    # Login भएको ग्राहकको स्थायी Contact Profile अपडेट गर्ने
+                    if request.user.is_authenticated:
+                        CustomerProfile.objects.update_or_create(
+                            user=request.user,
+                            defaults={
+                                "phone": details["phone"],
+                                "address": details["address"],
+                                "city": details["city"],
+                            }
+                        )
 
                     # Cash on Delivery
                     if payment == "cod":
