@@ -1,6 +1,7 @@
-
 import os
 from pathlib import Path
+
+import dj_database_url
 from dotenv import load_dotenv
 
 # ==========================================
@@ -45,7 +46,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     "store",
 ]
 
@@ -66,7 +66,7 @@ MIDDLEWARE = [
 
 
 # ==========================================
-# URL AND APPLICATION CONFIGURATION
+# URL CONFIGURATION
 # ==========================================
 
 ROOT_URLCONF = "solties_config.urls"
@@ -100,15 +100,26 @@ TEMPLATES = [
 # ==========================================
 # DATABASE
 # ==========================================
-# Current local database: SQLite
-# PostgreSQL can be configured separately for Render.
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+            ssl_require=not DEBUG,
+        )
     }
-}
+else:
+    # Local computer uses SQLite
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # ==========================================
@@ -150,7 +161,6 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
-# Important: Required for Render collectstatic
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
